@@ -1,0 +1,253 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        /* Smooth Gradient Animation */
+        .animate-gradient {
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Hearts Background Animation */
+        .floating-heart {
+            position: absolute;
+            opacity: 0;
+            animation: floatUp 10s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Heartbeat Animation */
+        .heart-beat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.1); }
+            70% { transform: scale(1); }
+        }
+
+        /* Glassmorphism utility */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Button Shine Effect */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .btn-shine:hover::after {
+            left: 100%;
+            transition: 0.5s;
+        }
+
+        /* Fade transitions */
+        .fade-enter {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+        .fade-enter-active {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-500 via-rose-500 to-indigo-600 animate-gradient min-h-screen flex flex-col items-center justify-center relative text-white selection:bg-pink-300 selection:text-rose-900">
+
+    <!-- Background Floating Elements -->
+    <div id="background-hearts" class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- JS will populate this -->
+    </div>
+
+    <!-- Main Container -->
+    <main id="main-card" class="relative z-10 glass-panel p-8 md:p-12 rounded-3xl max-w-lg w-full mx-4 flex flex-col items-center text-center transition-all duration-700 ease-out fade-enter-active">
+        
+        <!-- Header / Logo Area -->
+        <div class="absolute top-6 left-6 opacity-70">
+            <span class="text-xs font-medium tracking-[0.2em] uppercase">Valentine</span>
+        </div>
+
+        <!-- Main Pulsing Heart -->
+        <div class="mt-8 mb-6 relative">
+            <div class="absolute inset-0 bg-rose-400 blur-3xl opacity-40 rounded-full animate-pulse"></div>
+            <iconify-icon icon="solar:heart-linear" class="text-white text-8xl md:text-9xl heart-beat drop-shadow-2xl relative z-10" stroke-width="1.5"></iconify-icon>
+        </div>
+
+        <!-- Text Content -->
+        <div class="space-y-4 mb-10">
+            <h1 class="text-4xl md:text-5xl font-semibold tracking-tight leading-tight text-white drop-shadow-sm">
+                Will you be my <br>
+                <span class="text-pink-200">Valentine?</span>
+            </h1>
+            <p class="text-lg md:text-xl font-medium text-pink-100/90 leading-relaxed max-w-xs mx-auto">
+                Every moment with you is magic. Let's make this day unforgettable.
+            </p>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 w-full justify-center items-center relative h-16 sm:h-auto">
+            
+            <button onclick="acceptValentine()" class="btn-shine group relative px-8 py-3.5 bg-white text-rose-600 rounded-full font-semibold text-lg shadow-xl shadow-rose-900/20 hover:shadow-rose-900/40 hover:scale-105 active:scale-95 transition-all duration-300 w-full sm:w-auto flex items-center justify-center gap-2">
+                <span>Yes, absolutely</span>
+                <iconify-icon icon="solar:stars-minimalistic-linear" class="text-xl group-hover:rotate-12 transition-transform"></iconify-icon>
+            </button>
+
+            <button id="no-btn" onmouseover="moveButton()" onclick="moveButton()" class="px-8 py-3.5 bg-transparent border border-white/30 text-white rounded-full font-medium text-lg hover:bg-white/10 transition-colors duration-300 w-full sm:w-auto backdrop-blur-sm">
+                No
+            </button>
+            
+        </div>
+        
+    </main>
+
+    <!-- Success Message Container (Hidden by default) -->
+    <div id="success-card" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4">
+        <div class="glass-panel p-10 md:p-14 rounded-3xl max-w-lg w-full text-center flex flex-col items-center animate-[popIn_0.6s_cubic-bezier(0.175,0.885,0.32,1.275)]">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-xl shadow-rose-500/20">
+                <iconify-icon icon="solar:heart-angle-linear" class="text-rose-500 text-5xl animate-bounce"></iconify-icon>
+            </div>
+            <h2 class="text-4xl font-semibold tracking-tight mb-4 text-white">She said Yes! 💖</h2>
+            <p class="text-lg text-pink-100 font-medium mb-8">Best decision ever. I love you!</p>
+            <div class="text-sm font-medium text-white/50 tracking-widest uppercase">Forever &amp; Always</div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Generate Floating Hearts Background
+        const container = document.getElementById('background-hearts');
+        const icons = ['solar:heart-linear', 'solar:heart-broken-linear', 'solar:heart-shine-linear'];
+        
+        for(let i = 0; i < 20; i++) {
+            const el = document.createElement('div');
+            el.className = 'floating-heart text-white/20';
+            el.style.left = Math.random() * 100 + '%';
+            el.style.animationDuration = (Math.random() * 5 + 8) + 's';
+            el.style.animationDelay = Math.random() * 5 + 's';
+            el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            el.innerHTML = `<iconify-icon icon="solar:heart-linear"></iconify-icon>`;
+            container.appendChild(el);
+        }
+
+        // Runaway "No" Button Logic
+        const noBtn = document.getElementById('no-btn');
+        const mainCard = document.getElementById('main-card');
+        
+        function moveButton() {
+            // Get boundaries
+            const cardRect = mainCard.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+            
+            // Calculate limits within the card (or slightly outside)
+            const maxX = cardRect.width - btnRect.width - 40;
+            const maxY = cardRect.height - btnRect.height - 40;
+            
+            const randomX = Math.random() * maxX - (maxX / 2);
+            const randomY = Math.random() * maxY - (maxY / 2);
+
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            
+            // Add a shaking effect for fun
+            noBtn.animate([
+                { transform: `translate(${randomX}px, ${randomY}px) rotate(0deg)` },
+                { transform: `translate(${randomX}px, ${randomY}px) rotate(-5deg)` },
+                { transform: `translate(${randomX}px, ${randomY}px) rotate(5deg)` },
+                { transform: `translate(${randomX}px, ${randomY}px) rotate(0deg)` }
+            ], {
+                duration: 200,
+                iterations: 1
+            });
+        }
+
+        // Celebration Logic
+        function acceptValentine() {
+            // Trigger Confetti
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff9a9e', '#fad0c4', '#ffecd2']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#a18cd1', '#fbc2eb', '#ff9a9e']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // Big explosion
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.6 },
+                colors: ['#ffffff', '#ff0055', '#ff99cc']
+            });
+
+            // Transition UI
+            const main = document.getElementById('main-card');
+            const success = document.getElementById('success-card');
+            
+            main.style.opacity = '0';
+            main.style.transform = 'scale(0.9)';
+            
+            setTimeout(() => {
+                main.style.display = 'none';
+                success.classList.remove('hidden');
+            }, 500);
+        }
+    </script>
+
+</body></html>
